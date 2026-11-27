@@ -1,6 +1,6 @@
 # ReelStudio2PortingCheap — porting su OpenCode con modelli cheap (repo sigillato)
 
-Porting completo, isolato e autosufficiente di **ReelStudio2** per **OpenCode** con **modelli cheap** (Experiential Labs + OpenRouter: `deepseek-v4.1-flash`, `minimax-m3`, `qwen3.6-flash`, `grok-code-fast-1`, `gemini-3.5-flash`, `openrouter/google/gemini-2.5-flash`), separato da `reelstudio2` (Claude) e da `reelstudio2porting` (Codex).
+Porting completo, isolato e autosufficiente di **ReelStudio2** per **OpenCode** con **modelli cheap** (OpenCode Go + OpenRouter: `deepseek-v4.1-flash`, `minimax-m3`, `qwen3.6-flash`, `grok-code-fast-1`, `gemini-3.5-flash`, `openrouter/google/gemini-2.5-flash`), separato da `reelstudio2` (Claude) e da `reelstudio2porting` (Codex).
 
 Tutto il contenuto sensibile (motore, stili, istruzioni estratte, chiavi, bridge cheap, server MCP OpenCode, skill, documentazione) sta in `payload/`, cifrato AES-256 con la chiave fuori da GitHub.
 
@@ -19,7 +19,7 @@ reelstudio2portingcheap status
 `scripts/install-opencode.sh` installa:
 - il programma autonomo in `~/Library/Application Support/ReelStudio2PortingCheap Program`
 - i comandi `~/.local/bin/reelstudio2portingcheap` e `~/.local/bin/reelstudio2portingcheap-mcp`
-- il bridge JSON-RPC cheap `opencode-porting/bridge/cheap-codex-rpc.mjs` (Experiential Labs / OpenRouter)
+- il bridge JSON-RPC cheap `opencode-porting/bridge/cheap-codex-rpc.mjs` (OpenCode Go / OpenRouter)
 - il server MCP `reelstudio2portingcheap` + permessi in `~/.config/opencode/opencode.json` (`11` tool `reelstudio2portingcheap_*`)
 - la skill `~/.config/opencode/skills/reelstudio2portingcheap`, il subagent `~/.config/opencode/agents/reelstudio2portingcheap.md` e lo slash command `/reelstudio2portingcheap`
 - la conferma del bridge cheap e il modello di default (`deepseek-v4.1-flash`) solo in `ReelStudio2PortingCheap`
