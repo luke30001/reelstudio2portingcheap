@@ -42,3 +42,27 @@ git push
 ```
 
 Dettagli completi in `docs/OPENCODE.md` e `docs/README.md` (dopo `decrypt.sh`).
+
+## Aggiornamenti automatici (mai più il feed del fornitore)
+
+Il feed del fornitore, dalla 1.9.34, distribuisce le build ReelFactory, che
+pretendono l'abbonamento attivo. Qui non si usa più: `install.json` punta a un
+feed nostro, sul repo pubblico `luke30001/reelstudio2`, che resta sul motore
+`1.9.32` standalone (nessun account). La release del feed si chiama
+`cheap-feed` e non va cancellata.
+
+Pubblicare una versione è un comando:
+
+```sh
+sh scripts/publish-porting-release.sh 1.9.33
+```
+
+Crea la release `cheap-v<versione>` con il pacchetto cifrato del motore (circa
+230 MB) e riscrive `program-feed.txt` in `cheap-feed`, che il motore legge. Il
+confronto guarda solo i primi tre numeri: ogni pubblicazione deve alzare il
+terzo (lo script lo impone). Lo SHA-256 e la dimensione finiscono nel feed e
+vengono verificati a ogni installazione; l'ancora Node resta `nodejs.org`.
+
+Repo e release sono pubblici ma il **codice viaggia cifrato**: il `.tar.gz.enc`
+si apre solo con la chiave condivisa (`~/.reelstudio2.key`), che il motore usa
+da solo dopo il download. Lo SHA-256 nel feed è quello del file cifrato.
