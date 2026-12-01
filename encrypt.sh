@@ -3,19 +3,19 @@
 #
 #   sh encrypt.sh
 #
-# Chiave cercata in ordine: REELSTUDIO2PORTINGCHEAP_KEY, REELSTUDIO2_KEY,
-# ~/.reelstudio2portingcheap.key, ~/.reelstudio2.key.
+# Chiave cercata in ordine: CHEAPPORTING_KEY, REELSTUDIO2_KEY,
+# ~/.cheapporting.key, ~/.reelstudio2.key.
 set -eu
 cd "$(dirname "$0")"
 
-KEY=${REELSTUDIO2PORTINGCHEAP_KEY:-${REELSTUDIO2_KEY:-}}
+KEY=${CHEAPPORTING_KEY:-${REELSTUDIO2_KEY:-}}
 if [ -z "$KEY" ]; then
-  if [ -f "$HOME/.reelstudio2portingcheap.key" ]; then
-    KEY=$(cat "$HOME/.reelstudio2portingcheap.key")
+  if [ -f "$HOME/.cheapporting.key" ]; then
+    KEY=$(cat "$HOME/.cheapporting.key")
   elif [ -f "$HOME/.reelstudio2.key" ]; then
     KEY=$(cat "$HOME/.reelstudio2.key")
   else
-    echo "manca la chiave: crea ~/.reelstudio2portingcheap.key o ~/.reelstudio2.key, oppure esporta REELSTUDIO2PORTINGCHEAP_KEY"
+    echo "manca la chiave: crea ~/.cheapporting.key o ~/.reelstudio2.key, oppure esporta CHEAPPORTING_KEY"
     exit 1
   fi
 fi

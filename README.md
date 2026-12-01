@@ -1,68 +1,55 @@
-# ReelStudio2PortingCheap — porting su OpenCode con modelli cheap (repo sigillato)
+# CheapPorting — ReelStudio2 su OpenCode
 
-Porting completo, isolato e autosufficiente di **ReelStudio2** per **OpenCode** con **modelli cheap** (OpenCode Go + OpenRouter: `deepseek-v4.1-flash`, `minimax-m3`, `qwen3.6-flash`, `grok-code-fast-1`, `gemini-3.5-flash`, `openrouter/google/gemini-2.5-flash`), separato da `reelstudio2` (Claude) e da `reelstudio2porting` (Codex).
+Fork del porting Codex (`reelstudio2porting`) per **OpenCode**, isolato e
+autosufficiente. Si chiama `cheapporting` per distinguerlo dal porting Codex:
+stesso motore, ma ogni reel lo scrive e lo costruisce una sessione di OpenCode,
+con i modelli e le chiavi configurati lì (anche quelli economici, come OpenCode
+Go).
 
-Tutto il contenuto sensibile (motore, stili, istruzioni estratte, chiavi, bridge cheap, server MCP OpenCode, skill, documentazione) sta in `payload/`, cifrato AES-256 con la chiave fuori da GitHub.
+| Istanza | Harness | Comando | Program home | Data dir | Workspace |
+|---|---|---|---|---|---|
+| `reelstudio2` | Claude Code | `reelstudio2` | `~/Library/Application Support/ReelStudio2 Program` | `~/Library/Application Support/ReelStudio2` | `~/ReelStudio2` |
+| `reelstudio2porting` | Codex | `reelstudio2porting` | `~/Library/Application Support/ReelStudio2Porting Program` | `~/Library/Application Support/ReelStudio2Porting` | `~/ReelStudio2Porting` |
+| `cheapporting` | **OpenCode** | `cheapporting` | `~/Library/Application Support/CheapPorting Program` | `~/Library/Application Support/CheapPorting` | `~/CheapPorting` |
 
-## Sbloccare e installare
+## Installare
 
-Serve la chiave (stessa di `reelstudio2` in `~/.reelstudio2.key`, oppure `~/.reelstudio2portingcheap.key` / `REELSTUDIO2PORTINGCHEAP_KEY`). Poi:
+Serve OpenCode 2.4+ col server in background attivo (`opencode service status`)
+e Node 22+.
 
 ```sh
-git clone https://github.com/luke30001/reelstudio2portingcheap.git
-cd reelstudio2portingcheap
-sh decrypt.sh
 sh scripts/install-opencode.sh
-reelstudio2portingcheap status
+cheapporting status
 ```
 
-`scripts/install-opencode.sh` installa:
-- il programma autonomo in `~/Library/Application Support/ReelStudio2PortingCheap Program`
-- i comandi `~/.local/bin/reelstudio2portingcheap` e `~/.local/bin/reelstudio2portingcheap-mcp`
-- il bridge JSON-RPC cheap `opencode-porting/bridge/cheap-codex-rpc.mjs` (OpenCode Go / OpenRouter)
-- il server MCP `reelstudio2portingcheap` + permessi in `~/.config/opencode/opencode.json` (`11` tool `reelstudio2portingcheap_*`)
-- la skill `~/.config/opencode/skills/reelstudio2portingcheap`, il subagent `~/.config/opencode/agents/reelstudio2portingcheap.md` e lo slash command `/reelstudio2portingcheap`
-- la conferma del bridge cheap e il modello di default (`deepseek-v4.1-flash`) solo in `ReelStudio2PortingCheap`
+Installa programma, comandi `cheapporting` e `cheapporting-mcp`, skill in
+`~/.config/opencode/skills/cheapporting`, agente nascosto
+`~/.config/opencode/agents/cheapporting-producer.md`, e in `opencode.json` il
+server MCP `cheapporting` con i suoi permessi. Toglie da OpenCode l'entry di
+`reelstudio2porting`, che resta su Codex (`--keep-porting` per tenerla). Prima
+di toccare `opencode.json` ne salva una copia accanto.
 
-## Aggiornare e richiudere
+## Come funziona
+
+Il motore sa far girare un reel solo su Claude o su Codex. CheapPorting gli
+lascia credere di avere Codex: `opencode-porting/bridge/` parla il protocollo
+di `codex app-server` e dietro usa il server v2 di OpenCode. I dettagli sono in
+`docs/OPENCODE.md`.
+
+## Modelli
 
 ```sh
-git pull
-sh decrypt.sh
-sh scripts/install-opencode.sh
+cheapporting models codex                                   # i modelli di OpenCode
+cheapporting provider codex --model opencode-go/deepseek-v4.1-flash
+cheapporting new "tema" --model opencode-go/qwen4-max       # un reel solo
 ```
 
-Dopo modifiche locali:
+Senza scelta vale il modello di default di OpenCode. In `status` e `provider`
+il motore scrive "Codex": è il bridge, non serve nessun account Codex.
 
-```sh
-sh encrypt.sh
-git add README.md decrypt.sh encrypt.sh .gitignore payload.index payload/
-git commit -m "Aggiorna payload"
-git push
-```
+## Repo sigillato
 
-Dettagli completi in `docs/OPENCODE.md` e `docs/README.md` (dopo `decrypt.sh`).
-
-## Aggiornamenti automatici (mai più il feed del fornitore)
-
-Il feed del fornitore, dalla 1.9.34, distribuisce le build ReelFactory, che
-pretendono l'abbonamento attivo. Qui non si usa più: `install.json` punta a un
-feed nostro, sul repo pubblico `luke30001/reelstudio2`, che resta sul motore
-`1.9.32` standalone (nessun account). La release del feed si chiama
-`cheap-feed` e non va cancellata.
-
-Pubblicare una versione è un comando:
-
-```sh
-sh scripts/publish-porting-release.sh 1.9.33
-```
-
-Crea la release `cheap-v<versione>` con il pacchetto cifrato del motore (circa
-230 MB) e riscrive `program-feed.txt` in `cheap-feed`, che il motore legge. Il
-confronto guarda solo i primi tre numeri: ogni pubblicazione deve alzare il
-terzo (lo script lo impone). Lo SHA-256 e la dimensione finiscono nel feed e
-vengono verificati a ogni installazione; l'ancora Node resta `nodejs.org`.
-
-Repo e release sono pubblici ma il **codice viaggia cifrato**: il `.tar.gz.enc`
-si apre solo con la chiave condivisa (`~/.reelstudio2.key`), che il motore usa
-da solo dopo il download. Lo SHA-256 nel feed è quello del file cifrato.
+Come gli altri: `sh encrypt.sh` richiude tutto in `payload/` con la chiave
+(`CHEAPPORTING_KEY`, `~/.cheapporting.key` o `~/.reelstudio2.key`) e
+`sh decrypt.sh` lo riapre. Il feed degli aggiornamenti è `cheapporting-feed`
+(`sh scripts/publish-porting-release.sh <versione>` pubblica con questi default).

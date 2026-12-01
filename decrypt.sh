@@ -4,18 +4,18 @@
 #
 #   sh decrypt.sh
 #
-# Chiave cercata in ordine: REELSTUDIO2PORTINGCHEAP_KEY, REELSTUDIO2_KEY,
-# ~/.reelstudio2portingcheap.key, ~/.reelstudio2.key, altrimenti richiesta a schermo.
+# Chiave cercata in ordine: CHEAPPORTING_KEY, REELSTUDIO2_KEY,
+# ~/.cheapporting.key, ~/.reelstudio2.key, altrimenti richiesta a schermo.
 set -eu
 cd "$(dirname "$0")"
 
 [ -f payload.index ] || { echo "manca payload.index: sei nella cartella giusta?"; exit 1; }
 [ -d payload ] || { echo "manca payload/: sei nella cartella giusta?"; exit 1; }
 
-KEY=${REELSTUDIO2PORTINGCHEAP_KEY:-${REELSTUDIO2_KEY:-}}
+KEY=${CHEAPPORTING_KEY:-${REELSTUDIO2_KEY:-}}
 if [ -z "$KEY" ]; then
-  if [ -f "$HOME/.reelstudio2portingcheap.key" ]; then
-    KEY=$(cat "$HOME/.reelstudio2portingcheap.key")
+  if [ -f "$HOME/.cheapporting.key" ]; then
+    KEY=$(cat "$HOME/.cheapporting.key")
   elif [ -f "$HOME/.reelstudio2.key" ]; then
     KEY=$(cat "$HOME/.reelstudio2.key")
   else
@@ -53,4 +53,4 @@ while IFS="$(printf '\t')" read -r item parts sha; do
   tar -xzf "$base.tar.gz" -C .
 done <payload.index
 
-echo "sbloccato. Prossimo passo: sh scripts/install-opencode.sh, poi leggi docs/OPENCODE.md"
+echo "sbloccato. Prossimo passo: sh scripts/install-codex.sh, poi leggi docs/CODEX.md"
